@@ -5,6 +5,8 @@ RUN git init dev && git -C dev remote add origin https://github.com/Coflnet/Hypi
     && git init websocket-sharp && git -C websocket-sharp remote add origin https://github.com/Ekwav/websocket-sharp.git && git -C websocket-sharp fetch --depth=1 origin 63bc2b6303561a825dcfe6dbdecbf8dfa5e25203 && git -C websocket-sharp checkout --detach FETCH_HEAD \
     && git clone --depth=1 https://github.com/Coflnet/SkyFilter.git \
     && git clone --depth=1 https://github.com/Coflnet/SkyBackendForFrontend.git
+# SkyFilter also ships a deps manifest and needs the same patched runtime dependencies.
+COPY SkyFilter.props /build/SkyFilter/Directory.Build.props
 WORKDIR /build/sky
 COPY SkySubscriptions.csproj SkySubscriptions.csproj
 RUN dotnet restore
