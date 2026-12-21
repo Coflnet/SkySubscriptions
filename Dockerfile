@@ -1,7 +1,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 as build
 WORKDIR /build
 ARG CACHEBUST=2
-RUN git init dev && git -C dev remote add origin https://github.com/Coflnet/HypixelSkyblock.git && git -C dev fetch --depth=1 origin 259bf8354fc8c9007264433a1214bacba8df9516 && git -C dev checkout --detach FETCH_HEAD \
+RUN git init dev && git -C dev remote add origin https://github.com/Coflnet/HypixelSkyblock.git && git -C dev fetch --depth=1 origin ec399e2aabd84f695ee52536580658ea1106d7c5 && git -C dev checkout --detach FETCH_HEAD \
     && git init websocket-sharp && git -C websocket-sharp remote add origin https://github.com/Ekwav/websocket-sharp.git && git -C websocket-sharp fetch --depth=1 origin 63bc2b6303561a825dcfe6dbdecbf8dfa5e25203 && git -C websocket-sharp checkout --detach FETCH_HEAD \
     && git clone --depth=1 https://github.com/Coflnet/SkyFilter.git \
     && git clone --depth=1 https://github.com/Coflnet/SkyBackendForFrontend.git
