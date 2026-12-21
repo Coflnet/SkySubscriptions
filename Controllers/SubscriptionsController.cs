@@ -94,6 +94,10 @@ namespace Coflnet.Sky.Subscriptions.Controllers
                 if (user.Subscriptions.Count >= limit)
                     return false;
 
+                // A rolled-back SaveChanges may have assigned an ID and a now-detached owner.
+                subscription.Id = 0;
+                subscription.User = user;
+                subscription.UserId = user.Id;
                 user.Subscriptions.Add(subscription);
                 await db.SaveChangesAsync();
                 await tx.CommitAsync();
