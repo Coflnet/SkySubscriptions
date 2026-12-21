@@ -74,16 +74,34 @@ namespace Coflnet.Sky.Subscriptions.Controllers
         /// </summary>
         /// <param name="userId"></param>
         /// <param name="subscription"></param>
-        /// <returns></returns>
-        [HttpPost]
-        [Route("{userId}/sub")]
-        public async Task<Subscription> AddSubscription(string userId, [FromBody] Subscription subscription)
+        /// <param name="limit">Maximum listeners for this user. Omit for unlimited plans.</param>
+        [HttpPost("{userId}/sub", Name = "SubscriptionUserIdSubPost")]
+        [ProducesResponseType(typeof(Subscription), 200)]
+        [ProducesResponseType(409)]
+        public async Task<ActionResult<Subscription>> AddSubscription(string userId, [FromBody] Subscription subscription, [FromQuery] int? limit = null)
         {
             if (subscription.Id != 0)
                 throw new Core.CoflnetException("id_present", "New subscriptions can't have an id");
-            var user = await GetOrCreate(userId);
-            user.Subscriptions.Add(subscription);
-            await db.SaveChangesAsync();
+
+            var added = await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+            {
+                db.ChangeTracker.Clear();
+                await using var tx = await db.Database.BeginTransactionAsync();
+                // Lock this account through commit, including concurrent first subscriptions.
+                await db.Database.ExecuteSqlInterpolatedAsync(
+                    $"INSERT INTO Users (ExternalId) VALUES ({userId}) ON DUPLICATE KEY UPDATE Id = Id");
+                var user = await GetOrCreate(userId);
+                if (user.Subscriptions.Count >= limit)
+                    return false;
+
+                user.Subscriptions.Add(subscription);
+                await db.SaveChangesAsync();
+                await tx.CommitAsync();
+                return true;
+            });
+            if (!added)
+                return Conflict();
+
             subEngine.AddNew(subscription);
             logger.LogInformation($"New subscription {subscription.TopicId} with filter {subscription.Filter} for user {userId} added");
             return subscription;
