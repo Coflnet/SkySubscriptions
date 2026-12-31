@@ -298,7 +298,7 @@ namespace Coflnet.Sky.Subscriptions
 
         public static string FormatEntry(ListEntry elem)
         {
-            return $"{elem.DisplayName ?? elem.ItemTag} {(elem.filter == null ? "" : string.Join(" & ", elem.filter.Select(f => $"{f.Key}=`{(f.Value.Length > 50 ? f.Value[..58] + "..." : f.Value)}`")))}";
+            return $"{elem.DisplayName ?? elem.ItemTag} {(elem.filter == null ? "" : string.Join(" & ", elem.filter.Select(f => $"{f.Key}=`{(f.Value.Length > 50 ? f.Value[..50] + "..." : f.Value)}`")))}";
         }
 
         public void PlayerBuy(Subscription sub, SaveAuction auction)
